@@ -97,9 +97,13 @@ html,body{overscroll-behavior:none}body{position:fixed;top:0;left:0;width:100%;h
 #warm{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(255,110,20,.14);pointer-events:none;z-index:7;display:none}
 #alert{position:fixed;top:22px;left:50%;margin-left:-220px;width:440px;padding:18px 22px;border-radius:24px;background:rgba(30,30,40,.92);z-index:30;display:none;font-size:22px;font-weight:600;text-align:center;color:#fff}
 #alert small{display:block;font-size:14px;color:rgba(255,255,255,.55);margin-bottom:6px;font-weight:500}
+#abg{position:fixed;top:-10%;left:-10%;width:120%;height:120%;background-size:cover;background-position:center;opacity:0;-webkit-filter:blur(70px) saturate(1.7) brightness(.7);filter:blur(70px) saturate(1.7) brightness(.7);transition:opacity 1s}
+#st{position:fixed;top:8px;left:0;right:0;text-align:center;font-size:13px;color:rgba(255,255,255,.55);z-index:6;pointer-events:none}
+html.dim #app,html.dim #idle{opacity:.22!important}
 </style>
 </head>
 <body class="playing">
+<div id="abg"></div><div id="st"></div>
 <div class="blob" id="b1"></div><div class="blob" id="b2"></div><div class="blob" id="b3"></div>
 
 <div id="app">
@@ -137,7 +141,7 @@ html,body{overscroll-behavior:none}body{position:fixed;top:0;left:0;width:100%;h
 <button class="scn" id="scEve">🌇 ערב</button><button class="scn" id="scMorn">☀️ בוקר</button><div id="scInfo" style="font-size:13px;color:var(--dim);margin-top:6px"></div></div>
 <div id="sR" class="sheet glass"><h3>תזכורות</h3><div id="rl"></div><div id="rAdd"><input type="time" id="rT" value="08:00"><input id="rX" placeholder="תזכורת"><select id="rP"><option value="daily">כל יום</option><option value="once">פעם אחת</option></select><button id="rB">+</button></div></div>
 <div id="warm"></div><div id="alert"></div>
-<div id="tabs" class="glass"><button class="tab on" data-s="">🎵</button><button class="tab" data-s="sT">✓</button><button class="tab" data-s="sL">💡</button><button class="tab" data-s="sP">🔊</button><button class="tab" data-s="sS">🌙</button><button class="tab" data-s="sR">⏰</button></div>
+<div id="tabs" class="glass"><button class="tab on" data-s="">🎵</button><button class="tab" data-s="sT">✓</button><button class="tab" data-s="sP">🔊</button><button class="tab" data-s="sS">🌙</button><button class="tab" data-s="sR">⏰</button></div>
 <button id="cfg">&#9881;</button>
 <video id="nv" muted loop playsinline src="data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAM3bW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAA+gAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAmF0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAA+gAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAPoAAAAAAABAAAAAAHZbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAKABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABhG1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAURzdGJsAAAAuHN0c2QAAAAAAAAAAQAAAKhhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAALmF2Y0MBQsAK/+EAFmdCwArZHsBEAAADAAQAAAMAKDxImSABAAVoy4PLIAAAABBwYXNwAAAAAQAAAAEAAAAUYnRydAAAAAAAABVIAAAVSAAAABhzdHRzAAAAAAAAAAEAAAAFAAAIAAAAABRzdHNzAAAAAAAAAAEAAAABAAAAHHN0c2MAAAAAAAAAAQAAAAEAAAAFAAAAAQAAAChzdHN6AAAAAAAAAAAAAAAFAAACgwAAAAoAAAAKAAAACQAAAAkAAAAUc3RjbwAAAAAAAAABAAADZwAAAGJ1ZHRhAAAAWm1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBsAAAAAAAAAAAAAAAALWlsc3QAAAAlqXRvbwAAAB1kYXRhAAAAAQAAAABMYXZmNjAuMTYuMTAwAAAACGZyZWUAAAKxbWRhdAAAAnAGBf//bNxF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNjQgcjMxMDggMzFlMTlmOSAtIEguMjY0L01QRUctNCBBVkMgY29kZWMgLSBDb3B5bGVmdCAyMDAzLTIwMjMgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0wIHJlZj0zIGRlYmxvY2s9MTowOjAgYW5hbHlzZT0weDE6MHgxMTEgbWU9aGV4IHN1Ym1lPTcgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTEgOHg4ZGN0PTAgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTIgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MCB3ZWlnaHRwPTAga2V5aW50PTI1MCBrZXlpbnRfbWluPTUgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD00MCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAwAIAAAAALZYiEBHyYoAA2I4AAAAAGQZo4CPqAAAAABkGaVAI+oAAAAAVBmmAQ9QAAAAVBmoA/1A=="></video>
 <div id="setup"><div class="box"><h1>חיבור לספוטיפיי</h1><p>Redirect URI באפליקציית ספוטיפיי:</p><code id="ruri"></code><input id="cid" placeholder="Client ID" autocapitalize="off" autocorrect="off" spellcheck="false"><button id="go">התחברות</button><div id="err"></div><hr>
@@ -157,7 +161,7 @@ function tick(){var d=new Date(),h=d.getHours(),t=p2(h)+":"+p2(d.getMinutes());
  $("clock").textContent=t;$("nclock").textContent=t;
  $("date").textContent="יום "+days[d.getDay()]+", "+d.getDate()+" ב"+months[d.getMonth()];
  var n=CONFIG.nightFrom>CONFIG.nightTo?(h>=CONFIG.nightFrom||h<CONFIG.nightTo):(h>=CONFIG.nightFrom&&h<CONFIG.nightTo);
- $("night").style.display=((n||forceNight)&&!nightOv)?"flex":"none";ovl();if(window.pageYOffset)window.scrollTo(0,0);
+ var nt=(n||forceNight)&&!nightOv;DIM=nt&&!!(S&&S.playing);$("night").style.display=(nt&&!DIM)?"flex":"none";ovl();if(window.pageYOffset)window.scrollTo(0,0);
  var r=$("remind");if(h>=CONFIG.reminderFrom&&!n){r.textContent="זמן לסדר את המשימות למחר";r.style.opacity=1}else r.style.opacity=0}
 $("night").onclick=function(){nightOv=1;tick();clearTimeout(nT);nT=setTimeout(function(){nightOv=0;tick()},30000)};
 setInterval(tick,1000);tick();
@@ -202,13 +206,18 @@ function loadMeta(t,img){var a=document.querySelectorAll(".art"),j,ar=t.artists?
  for(j=0;j<a.length;j++)a[j].style.backgroundImage=img?"url("+img+")":"none";
  var ti=document.querySelectorAll(".title");for(j=0;j<ti.length;j++)ti[j].textContent=t.name;
  var s=document.querySelectorAll("#left .sub");s[0].textContent=al;s[1].textContent=ar;document.querySelector("#idle .sub").textContent=al+" \u00B7 "+ar;
- if(img)paletteFrom(img,setPal)}
+ setAbg(img);if(img)paletteFrom(img,setPal)}
+function setAbg(img){var a=$("abg");a.style.opacity=0;setTimeout(function(){a.style.backgroundImage=img?"url("+img+")":"none";a.style.opacity=img?.85:0},500)}
 function apply(d){var t=d.item;S.playing=!!d.is_playing;S.progress=d.progress_ms||0;S.stamp=Date.now();S.duration=t.duration_ms;S.shuf=!!d.shuffle_state;S.rep=d.repeat_state||"off";
  $("shuf").className="pl"+(S.shuf?" on":"");$("rep").className="pl"+(S.rep!=="off"?" on":"");$("rep").textContent=S.rep==="track"?"חזרה על שיר":(S.rep==="context"?"חזרה על הכול":"חזרה");
  if(d.device&&d.device.volume_percent!=null&&Date.now()>S.volT)$("vol").value=d.device.volume_percent;
  pp();
  if(t.id!==S.id){S.id=t.id;var im=(t.album&&t.album.images)||t.images||[];loadMeta(t,im.length?im[0].url:"");if(t.artists)loadLyrics(t);else setLines([],true)}}
-function poll(){api("GET","/me/player").then(function(r){if(r.status===204||r.status===202)return null;return r.ok?r.json():null}).then(function(d){if(d&&d.item)apply(d)}).catch(function(e){if(String(e.message)==="no token")showSetup("נדרש חיבור מחדש")}).then(function(){setTimeout(poll,S.playing?3000:8000)})}
+function status(m){$("st").textContent=m||""}
+function poll(){api("GET","/me/player").then(function(r){
+ if(r.status===204||r.status===202){status("לא מתנגן כלום. התחל שיר בספוטיפיי");return null}
+ if(!r.ok){return r.json().catch(function(){return {}}).then(function(j){var m=(j&&j.error&&j.error.message)||"";status("ספוטיפיי החזירה שגיאה "+r.status+(m?": "+m:""));return null})}
+ return r.json()}).then(function(d){if(d&&d.item){status("");apply(d)}}).catch(function(e){var m=String(e&&e.message||e);if(m==="no token"||/refresh|invalid|revoked|grant|expired/i.test(m))showSetup("החיבור לספוטיפיי פג ("+m+"). הדבק קוד העברה או התחבר מחדש");else status("שגיאת רשת: "+m)}).then(function(){setTimeout(poll,S.playing?3000:8000)})}
 
 /* שליטה */
 function put(path,body,after){api("PUT",path,body).then(function(){if(after)setTimeout(after,400)}).catch(function(){})}
@@ -227,7 +236,7 @@ document.querySelector('[data-s="sP"]').addEventListener("click",loadDevs);
 /* התחברות */
 function rand(n){var a=new Uint8Array(n),s="",c="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";crypto.getRandomValues(a);for(var i=0;i<n;i++)s+=c[a[i]%c.length];return s}
 function b64(buf){var s="",a=new Uint8Array(buf);for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
-function ovl(){var on=$("night").style.display==="flex"||$("setup").style.display==="flex";document.documentElement.className=on?"ov":""}
+function ovl(){var on=$("night").style.display==="flex"||$("setup").style.display==="flex";document.documentElement.className=(on?"ov ":"")+(window.DIM?"dim":"")}
 function showSetup(msg){$("setup").style.display="flex";ovl();$("ruri").textContent=REDIRECT;$("cid").value=LS.get("cid")||"";$("err").textContent=msg||"";var rt=LS.get("rt"),c=LS.get("cid");if(rt&&c){$("tcode").value=btoa(c+"|"+rt);$("outbox").style.display="block"}else $("outbox").style.display="none"}
 function login(){var cid=$("cid").value.replace(/\s/g,"");if(!cid){$("err").textContent="חסר Client ID";return}
  LS.set("cid",cid);var v=rand(64);LS.set("verifier",v);
